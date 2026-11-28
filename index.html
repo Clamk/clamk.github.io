@@ -3,158 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clem's hub</title>
+<title>What's up Clem</title>
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+  /* "Morning frost": frosted-glass cards over soft blue light.
+     Dark mode switches to "Night frost". All colours live in these variables. */
   :root {
-    --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1b; --muted: #6b6b66;
-    --line: #e3e3de; --accent: #2f6f5e; --badge: #eef3f1;
+    --bg: #edf4fa;
+    --ink: #1c2b3a;
+    --muted: #4d5e6e;
+    --glass: rgba(255, 255, 255, 0.48);
+    --glass-hover: rgba(255, 255, 255, 0.8);
+    --edge: rgba(255, 255, 255, 0.85);
+    --shadow: 0 20px 50px rgba(28, 43, 58, 0.10);
+    --tile: #2f6a9e;
+    --tile-ink: #ffffff;
+    --tile-alt: rgba(255, 255, 255, 0.75);
+    --tile-alt-edge: #9db7cc;
+    --blob1: rgba(110, 165, 215, 0.8);
+    --blob2: rgba(170, 210, 235, 0.9);
+    --blob3: rgba(47, 106, 158, 0.35);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #161715; --card: #1f201e; --text: #ececea; --muted: #9a9a94;
-      --line: #2e2f2c; --accent: #7cc2ac; --badge: #263330;
+      --bg: #0b1624;
+      --ink: #eef4fa;
+      --muted: #a9bccd;
+      --glass: rgba(255, 255, 255, 0.07);
+      --glass-hover: rgba(255, 255, 255, 0.14);
+      --edge: rgba(255, 255, 255, 0.16);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      --tile: #8fc3f0;
+      --tile-ink: #0b1624;
+      --tile-alt: rgba(255, 255, 255, 0.08);
+      --tile-alt-edge: rgba(143, 195, 240, 0.7);
+      --blob1: rgba(40, 110, 190, 0.75);
+      --blob2: rgba(60, 150, 200, 0.55);
+      --blob3: rgba(120, 190, 240, 0.35);
     }
   }
   * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink);
+    font: 16px/1.5 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow-x: hidden;
   }
-  main { max-width: 880px; margin: 0 auto; padding: 40px 20px 60px; }
-  header h1 { margin: 0; font-size: 1.6rem; }
-  header p { margin: 4px 0 24px; color: var(--muted); }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
-  #search {
-    flex: 1 1 240px; padding: 9px 12px; font: inherit; color: var(--text);
-    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+
+  /* Soft light behind the glass. Fixed, so it stays put while scrolling. */
+  .light { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .light span { position: absolute; border-radius: 50%; }
+  .light .b1 { left: -10vw; top: -20vh; width: 60vw; height: 60vw; background: radial-gradient(circle, var(--blob1), transparent 68%); }
+  .light .b2 { right: -12vw; bottom: -30vh; width: 65vw; height: 65vw; background: radial-gradient(circle, var(--blob2), transparent 66%); }
+  .light .b3 { left: 40vw; top: 8vh; width: 28vw; height: 28vw; background: radial-gradient(circle, var(--blob3), transparent 70%); }
+
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: inset 0 0 0 1px var(--edge), var(--shadow);
   }
-  #search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .tag {
-    padding: 6px 12px; font: inherit; font-size: .85rem; cursor: pointer;
-    color: var(--muted); background: var(--card);
-    border: 1px solid var(--line); border-radius: 999px;
+
+  main {
+    max-width: 1100px; margin: 0 auto; min-height: 100vh;
+    padding: clamp(20px, 5vw, 48px);
+    display: flex; gap: 24px; align-items: stretch;
   }
-  .tag[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
-  h2 {
-    font-size: .8rem; text-transform: uppercase; letter-spacing: .08em;
-    color: var(--muted); margin: 28px 0 10px;
+  .intro {
+    flex: 0 0 340px; border-radius: 24px; padding: 40px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+    position: sticky; top: clamp(20px, 5vw, 48px); max-height: calc(100vh - 2 * clamp(20px, 5vw, 48px));
   }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .intro p { margin: 0; font-size: 15px; color: var(--muted); }
+  h1 { margin: 0; font-size: 72px; line-height: 0.95; font-weight: 800; letter-spacing: -0.03em; }
+  h1 span { display: block; font-size: 38px; font-weight: 600; margin-bottom: 8px; }
+
+  .list { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; }
   .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px; display: flex; flex-direction: column; gap: 8px;
+    border-radius: 20px; padding: 18px;
+    display: flex; gap: 20px; align-items: center;
+    color: inherit; text-decoration: none;
+    transition: background 0.15s ease;
   }
-  .card h3 { margin: 0; font-size: 1.05rem; }
-  .card h3 a { color: inherit; text-decoration: none; }
-  .card h3 a:hover { color: var(--accent); }
-  .card p { margin: 0; color: var(--muted); font-size: .92rem; flex: 1; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .78rem; }
-  .badge { background: var(--badge); color: var(--accent); padding: 2px 8px; border-radius: 4px; }
-  .status { color: var(--muted); }
-  .links { display: flex; gap: 14px; font-size: .88rem; }
-  .links a { color: var(--accent); }
-  details { margin-top: 28px; }
-  summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
-  .empty { color: var(--muted); }
-  footer { margin-top: 48px; font-size: .8rem; color: var(--muted); }
-  footer a { color: inherit; }
+  a.card:hover { background: var(--glass-hover); }
+  a.card:focus-visible { outline: 3px solid var(--tile); outline-offset: 3px; }
+  .tile {
+    flex: 0 0 84px; height: 84px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; font-weight: 800; letter-spacing: -0.03em;
+    background: var(--tile); color: var(--tile-ink);
+  }
+  .tile.alt { background: var(--tile-alt); box-shadow: inset 0 0 0 2px var(--tile-alt-edge); color: var(--ink); }
+  .name { display: block; font-size: 26px; font-weight: 800; line-height: 1.2; }
+  .status { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 8px; }
+  .card > span:last-child { padding-right: 48px; }
+  .desc { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
+  .code { margin-left: auto; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; padding: 4px 8px; border-radius: 8px; }
+  .code:hover { color: var(--ink); background: var(--glass-hover); }
+
+  details { border-radius: 20px; padding: 14px 18px; }
+  summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--muted); }
+  details .card { box-shadow: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 12px 0 0; opacity: 0.75; }
+  .empty { color: var(--muted); padding: 18px; border-radius: 20px; }
+
+  /* Phones and narrow windows: the intro card sits on top. */
+  @media (max-width: 760px) {
+    main { flex-direction: column; min-height: 0; }
+    .intro { position: static; flex: none; max-height: none; padding: 28px; }
+    h1 { font-size: 52px; }
+    h1 span { font-size: 28px; }
+    .list { justify-content: flex-start; }
+    .tile { flex-basis: 64px; height: 64px; font-size: 30px; border-radius: 14px; }
+    .name { font-size: 21px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 </style>
 </head>
 <body>
+<div class="light" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+
 <main>
-  <header>
-    <h1>Clem's hub</h1>
-    <p>Everything I've built, in one place.</p>
-  </header>
-
-  <div class="controls">
-    <input id="search" type="search" placeholder="Search projects…" aria-label="Search projects">
-    <div id="tags" class="controls" style="margin:0"></div>
-  </div>
-
-  <div id="app"><p class="empty">Loading…</p></div>
-
-  <footer>
-    Projects are listed in <a href="https://github.com/Clamk/clamk.github.io/blob/main/projects.json">projects.json</a>.
-  </footer>
+  <section class="intro glass">
+    <p>Hub</p>
+    <h1><span>What's up</span>Clem</h1>
+  </section>
+  <section class="list" id="list" aria-label="Projects">
+    <p class="empty glass">Loading…</p>
+  </section>
 </main>
 
 <script>
-(async function () {
-  const app = document.getElementById("app");
-  const search = document.getElementById("search");
-  const tagBox = document.getElementById("tags");
-  let projects = [];
-  let activeTag = null;
+{
+  const list = document.getElementById("list");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  try {
-    const res = await fetch("projects.json", { cache: "no-cache" });
-    projects = (await res.json()).projects || [];
-  } catch (e) {
-    app.innerHTML = '<p class="empty">Could not load projects.json.</p>';
-    return;
-  }
+  // Tile letters: the project's "symbol", or the first letter of its first two words.
+  const symbol = p => {
+    if (p.symbol) return p.symbol;
+    const w = String(p.name || "?").split(/\s+/);
+    return (w[0][0] + (w[1] ? w[1][0] : (w[0][1] || ""))).replace(/^(.)(.?)$/, (m, a, b) => a.toUpperCase() + b.toLowerCase());
+  };
 
-  // Tag filter buttons, built from whatever tags the projects use.
-  const allTags = [...new Set(projects.flatMap(p => p.tags || []))].sort();
-  allTags.forEach(t => {
-    const b = document.createElement("button");
-    b.className = "tag"; b.textContent = t; b.setAttribute("aria-pressed", "false");
-    b.onclick = () => { activeTag = activeTag === t ? null : t; render(); };
-    tagBox.appendChild(b);
-  });
-
-  search.addEventListener("input", render);
-
-  function esc(s) {
-    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
-
-  function card(p) {
+  const card = (p, i, archived) => {
     const l = p.links || {};
-    const title = l.live ? `<a href="${esc(l.live)}">${esc(p.name)}</a>` : esc(p.name);
-    const links = [
-      l.live && `<a href="${esc(l.live)}">Open</a>`,
-      l.repo && `<a href="${esc(l.repo)}">Code</a>`,
-      l.docs && `<a href="${esc(l.docs)}">Docs</a>`
-    ].filter(Boolean).join("");
-    return `<article class="card">
-      <h3>${title}</h3>
-      <p>${esc(p.description)}</p>
-      <div class="meta"><span class="badge">${esc(p.home)}</span>${p.status && p.status !== "active" ? `<span class="status">${esc(p.status)}</span>` : ""}</div>
-      <div class="links">${links}</div>
-    </article>`;
-  }
+    const href = l.live || l.repo || l.docs || "";
+    const tile = `<span class="tile${i % 2 ? " alt" : ""}" aria-hidden="true">${esc(symbol(p))}</span>`;
+    const status = p.status === "paused" ? `<span class="status">paused</span>` : "";
+    const text = `<span><span class="name">${esc(p.name)}${status}</span><span class="desc">${esc(p.description)}</span></span>`;
+    const code = l.repo && l.repo !== href ? `<a class="code" href="${esc(l.repo)}">code</a>` : "";
+    // A card is a link to the live site; the small "code" link sits beside it, not inside it.
+    if (!href) return `<div class="card${archived ? "" : " glass"}">${tile}${text}</div>`;
+    return `<div style="position: relative">
+      <a class="card${archived ? "" : " glass"}" href="${esc(href)}">${tile}${text}</a>
+      ${code ? `<span style="position: absolute; top: 14px; right: 14px">${code}</span>` : ""}
+    </div>`;
+  };
 
-  function section(title, list) {
-    return list.length ? `<h2>${esc(title)}</h2><div class="grid">${list.map(card).join("")}</div>` : "";
-  }
-
-  function render() {
-    [...tagBox.children].forEach(b => b.setAttribute("aria-pressed", String(b.textContent === activeTag)));
-    const q = search.value.trim().toLowerCase();
-    const match = p =>
-      (!activeTag || (p.tags || []).includes(activeTag)) &&
-      (!q || [p.name, p.description, p.home, ...(p.tags || [])].join(" ").toLowerCase().includes(q));
-
-    const shown = projects.filter(match);
-    const live = shown.filter(p => p.status !== "archived");
-    const archived = shown.filter(p => p.status === "archived");
-    const pinned = live.filter(p => p.pinned);
-    const rest = live.filter(p => !p.pinned);
-    const homes = [...new Set(rest.map(p => p.home))];
-
-    let html = section("Pinned", pinned);
-    homes.forEach(h => { html += section(h, rest.filter(p => p.home === h)); });
-    if (archived.length) {
-      html += `<details><summary>Archived (${archived.length})</summary>${section("Archived", archived)}</details>`;
+  const render = projects => {
+    const live = projects.filter(p => p.status !== "archived")
+      .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    const old = projects.filter(p => p.status === "archived");
+    let html = live.map((p, i) => card(p, i, false)).join("");
+    if (old.length) {
+      html += `<details class="glass"><summary>Archived (${old.length})</summary>${old.map((p, i) => card(p, i, true)).join("")}</details>`;
     }
-    app.innerHTML = html || '<p class="empty">No projects match.</p>';
-  }
+    list.innerHTML = html || `<p class="empty glass">No projects yet.</p>`;
+  };
 
-  render();
-})();
+  fetch("projects.json", { cache: "no-cache" })
+    .then(r => r.json())
+    .then(d => render(d.projects || []))
+    .catch(() => { list.innerHTML = `<p class="empty glass">Could not load projects.json.</p>`; });
+}
 </script>
 </body>
 </html>

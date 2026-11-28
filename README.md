@@ -10,7 +10,7 @@ Live at **https://clamk.github.io/**.
 
 | File | What it is |
 |---|---|
-| `index.html` | The page. Plain HTML/CSS/JS, no build step. Reads `projects.json`. |
+| `index.html` | The page ("Morning frost" design; "Night frost" in dark mode). Plain HTML/CSS/JS, no build step. Reads `projects.json`. |
 | `projects.json` | The curated project list — the only file edited day to day. |
 | `archive/` | Retired files go here instead of being deleted. |
 
@@ -21,6 +21,7 @@ Add an entry to the `projects` list in `projects.json`:
 ```json
 {
   "name": "Project name",
+  "symbol": "Pn",
   "description": "One line on what it does.",
   "home": "Clamk",
   "links": { "live": "https://…", "repo": "https://…", "docs": "https://…" },
@@ -33,12 +34,13 @@ Add an entry to the `projects` list in `projects.json`:
 | Field | Required | Values |
 |---|---|---|
 | `name` | yes | Display name |
+| `symbol` | no | Two letters shown on the tile, e.g. `Ss`. Defaults to the initials of the name |
 | `description` | yes | One line |
-| `home` | yes | `Clamk` or `clamk-tools` — projects are grouped by this |
-| `links` | yes | Any of `live`, `repo`, `docs`; omit ones that don't exist (e.g. no `repo` for private repos) |
+| `home` | yes | `Clamk` or `clamk-tools` (kept for reference; not shown on the page) |
+| `links` | yes | Any of `live`, `repo`, `docs`. The card opens `live` (else `repo`); a small "code" link shows when `repo` differs. Omit `repo` for private repos |
 | `status` | yes | `active`, `paused`, or `archived` (archived ones are folded at the bottom) |
-| `tags` | no | Short lowercase words; they become the filter buttons |
-| `pinned` | no | `true` puts it in the top "Pinned" row |
+| `tags` | no | Short lowercase words (not shown yet; kept for future search/filtering) |
+| `pinned` | no | `true` lists it first |
 
 To retire a project, set `"status": "archived"` rather than deleting the entry.
 
