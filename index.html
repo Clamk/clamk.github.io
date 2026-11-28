@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clem's hub</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1b; --muted: #6b6b66;
+    --line: #e3e3de; --accent: #2f6f5e; --badge: #eef3f1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161715; --card: #1f201e; --text: #ececea; --muted: #9a9a94;
+      --line: #2e2f2c; --accent: #7cc2ac; --badge: #263330;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 40px 20px 60px; }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  header p { margin: 4px 0 24px; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  #search {
+    flex: 1 1 240px; padding: 9px 12px; font: inherit; color: var(--text);
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  }
+  #search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .tag {
+    padding: 6px 12px; font: inherit; font-size: .85rem; cursor: pointer;
+    color: var(--muted); background: var(--card);
+    border: 1px solid var(--line); border-radius: 999px;
+  }
+  .tag[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  h2 {
+    font-size: .8rem; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin: 28px 0 10px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .card h3 { margin: 0; font-size: 1.05rem; }
+  .card h3 a { color: inherit; text-decoration: none; }
+  .card h3 a:hover { color: var(--accent); }
+  .card p { margin: 0; color: var(--muted); font-size: .92rem; flex: 1; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .78rem; }
+  .badge { background: var(--badge); color: var(--accent); padding: 2px 8px; border-radius: 4px; }
+  .status { color: var(--muted); }
+  .links { display: flex; gap: 14px; font-size: .88rem; }
+  .links a { color: var(--accent); }
+  details { margin-top: 28px; }
+  summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+  .empty { color: var(--muted); }
+  footer { margin-top: 48px; font-size: .8rem; color: var(--muted); }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Clem's hub</h1>
+    <p>Everything I've built, in one place.</p>
+  </header>
+
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search projects…" aria-label="Search projects">
+    <div id="tags" class="controls" style="margin:0"></div>
+  </div>
+
+  <div id="app"><p class="empty">Loading…</p></div>
+
+  <footer>
+    Projects are listed in <a href="https://github.com/Clamk/clamk.github.io/blob/main/projects.json">projects.json</a>.
+  </footer>
+</main>
+
+<script>
+(async function () {
+  const app = document.getElementById("app");
+  const search = document.getElementById("search");
+  const tagBox = document.getElementById("tags");
+  let projects = [];
+  let activeTag = null;
+
+  try {
+    const res = await fetch("projects.json", { cache: "no-cache" });
+    projects = (await res.json()).projects || [];
+  } catch (e) {
+    app.innerHTML = '<p class="empty">Could not load projects.json.</p>';
+    return;
+  }
+
+  // Tag filter buttons, built from whatever tags the projects use.
+  const allTags = [...new Set(projects.flatMap(p => p.tags || []))].sort();
+  allTags.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "tag"; b.textContent = t; b.setAttribute("aria-pressed", "false");
+    b.onclick = () => { activeTag = activeTag === t ? null : t; render(); };
+    tagBox.appendChild(b);
+  });
+
+  search.addEventListener("input", render);
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function card(p) {
+    const l = p.links || {};
+    const title = l.live ? `<a href="${esc(l.live)}">${esc(p.name)}</a>` : esc(p.name);
+    const links = [
+      l.live && `<a href="${esc(l.live)}">Open</a>`,
+      l.repo && `<a href="${esc(l.repo)}">Code</a>`,
+      l.docs && `<a href="${esc(l.docs)}">Docs</a>`
+    ].filter(Boolean).join("");
+    return `<article class="card">
+      <h3>${title}</h3>
+      <p>${esc(p.description)}</p>
+      <div class="meta"><span class="badge">${esc(p.home)}</span>${p.status && p.status !== "active" ? `<span class="status">${esc(p.status)}</span>` : ""}</div>
+      <div class="links">${links}</div>
+    </article>`;
+  }
+
+  function section(title, list) {
+    return list.length ? `<h2>${esc(title)}</h2><div class="grid">${list.map(card).join("")}</div>` : "";
+  }
+
+  function render() {
+    [...tagBox.children].forEach(b => b.setAttribute("aria-pressed", String(b.textContent === activeTag)));
+    const q = search.value.trim().toLowerCase();
+    const match = p =>
+      (!activeTag || (p.tags || []).includes(activeTag)) &&
+      (!q || [p.name, p.description, p.home, ...(p.tags || [])].join(" ").toLowerCase().includes(q));
+
+    const shown = projects.filter(match);
+    const live = shown.filter(p => p.status !== "archived");
+    const archived = shown.filter(p => p.status === "archived");
+    const pinned = live.filter(p => p.pinned);
+    const rest = live.filter(p => !p.pinned);
+    const homes = [...new Set(rest.map(p => p.home))];
+
+    let html = section("Pinned", pinned);
+    homes.forEach(h => { html += section(h, rest.filter(p => p.home === h)); });
+    if (archived.length) {
+      html += `<details><summary>Archived (${archived.length})</summary>${section("Archived", archived)}</details>`;
+    }
+    app.innerHTML = html || '<p class="empty">No projects match.</p>';
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

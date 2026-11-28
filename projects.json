@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "name": "Script Shelf",
+      "description": "Searchable catalogue of my Fiji macros, PowerShell and Python scripts.",
+      "home": "Clamk",
+      "links": {
+        "live": "https://clamk.github.io/ScriptShelf/",
+        "repo": "https://github.com/Clamk/ScriptShelf"
+      },
+      "status": "active",
+      "tags": ["scripts", "fiji", "python", "powershell"],
+      "pinned": true
+    },
+    {
+      "name": "Tiny Toolbox",
+      "description": "Small lab tools that run in the browser — no installation.",
+      "home": "clamk-tools",
+      "links": {
+        "live": "https://clamk-tools.github.io/",
+        "repo": "https://github.com/clamk-tools"
+      },
+      "status": "active",
+      "tags": ["lab tools", "browser"],
+      "pinned": true
+    }
+  ]
+}
