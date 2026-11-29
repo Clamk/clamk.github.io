@@ -80,6 +80,16 @@
   h1 { margin: 0; font-size: 72px; line-height: 0.95; font-weight: 800; letter-spacing: -0.03em; }
   h1 span { display: block; font-size: 38px; font-weight: 600; margin-bottom: 8px; }
 
+  /* "New repository" button: same colours as the project tiles. */
+  .new {
+    display: inline-block; margin-top: 24px; padding: 10px 18px; border-radius: 12px;
+    background: var(--tile); color: var(--tile-ink);
+    font-size: 15px; font-weight: 600; text-decoration: none;
+    transition: opacity 0.15s ease;
+  }
+  .new:hover { opacity: 0.85; }
+  .new:focus-visible { outline: 3px solid var(--tile); outline-offset: 3px; }
+
   .list { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; }
   .card {
     border-radius: 20px; padding: 18px;
@@ -127,7 +137,10 @@
 <main>
   <section class="intro glass">
     <p>Hub</p>
-    <h1><span>What's up</span>Clem</h1>
+    <div>
+      <h1><span>What's up</span>Clem</h1>
+      <a class="new" href="https://github.com/new">+ New repository</a>
+    </div>
   </section>
   <section class="list" id="list" aria-label="Projects">
     <p class="empty glass">Loading…</p>

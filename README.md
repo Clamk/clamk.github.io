@@ -10,7 +10,7 @@ Live at **https://clamk.github.io/**.
 
 | File | What it is |
 |---|---|
-| `index.html` | The page ("Morning frost" design; "Night frost" in dark mode). Plain HTML/CSS/JS, no build step. Reads `projects.json`. |
+| `index.html` | The page ("Morning frost" design; "Night frost" in dark mode). Plain HTML/CSS/JS, no build step. Reads `projects.json`. Has a "+ New repository" button (opens github.com/new). |
 | `projects.json` | The curated project list — the only file edited day to day. |
 | `archive/` | Retired files go here instead of being deleted. |
 
